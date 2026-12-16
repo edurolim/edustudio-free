@@ -44,7 +44,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "license": "../LICENSE",
+      "license": "build/license.txt",
       "artifactName": "EduStudio-Windows-Setup.${ext}",
       "shortcutName": "EduStudio"
     }

@@ -1,6 +1,6 @@
 # EduStudio
 
-Gravador de tela com edição automática para Mac. Você grava, ajusta uma coisa aqui e ali e o vídeo está pronto.
+Gravador de tela com edição automática para Mac e Windows. Você grava, ajusta uma coisa aqui e ali e o vídeo está pronto.
 
 > [!IMPORTANT]
 > **Somente para uso pessoal. Proibido comercializar.** Você não pode vender, cobrar, redistribuir nem incluir este software em produto ou serviço comercial. Veja a [licença](LICENSE).
@@ -14,29 +14,40 @@ Gravador de tela com edição automática para Mac. Você grava, ajusta uma cois
 
 ## Baixar
 
-**[Baixar o EduStudio.dmg](../../releases/latest/download/EduStudio.dmg)**
+| Seu computador | Baixe |
+|---|---|
+| **Mac** | **[EduStudio.dmg](../../releases/latest/download/EduStudio.dmg)** |
+| **Windows** (beta) | **[EduStudio-Windows-Setup.exe](../../releases/latest/download/EduStudio-Windows-Setup.exe)** |
 
-Precisa de macOS 13 ou mais novo. Feito para Macs com chip Apple e Intel; testado apenas em chip Apple com macOS 27. **Não há versão para Windows.**
+### No Mac
 
-### Instalar
+Precisa de macOS 13 ou mais novo. Feito para Macs com chip Apple e Intel; testado apenas em chip Apple com macOS 27.
 
 1. Abra o `EduStudio.dmg` e arraste o **EduStudio** para **Aplicativos**.
 2. Abra o EduStudio. O macOS vai avisar que não conseguiu verificar o app, porque ele não é registrado na Apple.
 3. Vá em **Ajustes do Sistema › Privacidade e Segurança**, role até o aviso sobre o EduStudio e clique em **Abrir Mesmo Assim**. Só precisa na primeira vez.
 
-### Permissões
+O app abre a tela **Antes de gravar** e pede Gravação de Tela, Câmera e Microfone. Depois de liberar a Gravação de Tela, clique em **Reabrir o app**. Se o macOS mostrar um aviso sobre "ignorar o seletor de janelas", clique em **Permitir**. Para ver essa tela de novo: menu Arquivo › Permissões.
 
-O app abre a tela **Antes de gravar** e pede Gravação de Tela, Câmera e Microfone. Depois de liberar a Gravação de Tela, clique em **Reabrir o app**. Se o macOS mostrar um aviso sobre "ignorar o seletor de janelas", clique em **Permitir**.
+### No Windows
 
-Para ver essa tela de novo: menu Arquivo › Permissões.
+Precisa de Windows 10 (versão 2004 ou mais nova) ou Windows 11, 64 bits.
+
+1. Abra o `EduStudio-Windows-Setup.exe`.
+2. Se aparecer **O Windows protegeu o computador**, clique em **Mais informações** e em **Executar assim mesmo**. Acontece porque o app não tem certificado pago.
+3. Siga o instalador e abra o **EduStudio**.
+
+Se a câmera ou o microfone não aparecerem, libere em **Configurações › Privacidade e segurança**. Nas edições "N" do Windows é preciso instalar o **Media Feature Pack**.
+
+> A versão Windows é **beta**: é testada automaticamente a cada alteração em um Windows Server no GitHub (grava, edita e exporta), mas ainda não em um PC comum com câmera e microfone de verdade. Se algo falhar, abra uma [issue](../../issues).
 
 ## Uso
 
 1. Escolha Tela, Janela ou Área, câmera, microfone e áudio do sistema.
-2. **Gravar**. Para parar, clique no cronômetro na barra de menus.
+2. **Gravar**. Para parar: no Mac, clique no cronômetro na barra de menus; no Windows, clique em **Parar** ou use `Ctrl+Shift+S`.
 3. O editor abre com os zooms automáticos prontos. Ajuste e **Exportar**.
 
-Projetos ficam em `~/Movies/EduStudio`, uma pasta por gravação. Para reabrir, escolha a pasta no botão de projetos. Ele também importa um `.screenstudio` (cria uma cópia, o original não muda).
+Projetos ficam em `~/Movies/EduStudio` (Mac) ou `Vídeos\EduStudio` (Windows), uma pasta por gravação. Para reabrir, escolha a pasta no botão de projetos. No Mac ele também importa um `.screenstudio` (cria uma cópia, o original não muda).
 
 ### Vídeo vertical
 
@@ -51,18 +62,20 @@ Aba **Legendas** do editor. Precisa de uma chave de API da OpenAI e de microfone
 | Ação | Atalho |
 |---|---|
 | Cortar onde está o mouse (ou o marcador laranja) | `C` |
-| Cortar clicando | `Option` + clique, ou o botão de tesoura |
+| Cortar clicando | `Option` (Mac) ou `Alt` (Windows) + clique, ou o botão de tesoura |
 | Apagar clipe ou zoom selecionado | `Delete` |
-| Desfazer / refazer | `⌘Z` ou `Ctrl+Z` / `⇧⌘Z` |
+| Desfazer / refazer | `⌘Z` / `⇧⌘Z` (Mac), `Ctrl+Z` / `Ctrl+Shift+Z` (Windows) |
 | Tocar / pausar | `Espaço` |
 
 A bolinha branca com tesoura desfaz aquele corte. Fechar o editor não apaga nada: tudo é salvo sozinho.
 
 ## Privacidade
 
-Gravações ficam no seu Mac. A única coisa que sai dele é o áudio do microfone, enviado à OpenAI quando você pede legendas. A chave da OpenAI fica no Chaveiro do Mac.
+Gravações ficam no seu computador. A única coisa que sai dele é o áudio do microfone, enviado à OpenAI quando você pede legendas. A chave da OpenAI fica no Chaveiro (Mac) ou protegida pelo próprio Windows.
 
 ## Compilar do código
+
+### Mac
 
 Precisa só das Command Line Tools (`xcode-select --install`), sem Xcode.
 
@@ -88,6 +101,26 @@ A assinatura usa o certificado local "EduStudio Local" se ele existir no Chaveir
 | `Exporter.swift` | MP4 e GIF |
 | `EditorView.swift`, `TimelineView.swift` | Editor |
 | `RecorderBar.swift`, `App.swift` | Barra de gravação e ciclo do app |
+
+### Windows
+
+O instalador é gerado pelo [GitHub Actions](.github/workflows/windows.yml). Para compilar em um Windows, com Node 22 e .NET SDK:
+
+```powershell
+cd windows
+dotnet build native/edustudio-capture.csproj -c Release -p:Platform=x64 -o native/out
+npm ci
+npm run dist
+```
+
+| Pasta em `windows/` | Função |
+|---|---|
+| `native/` | Gravador de tela, mouse e cliques (C#) |
+| `main/` | Janelas, arquivos e legendas |
+| `ui/` | Barra de gravação e editor |
+| `ui/lib/` | Auto-zoom, desenho de cada quadro e exportação (mesmas regras do Mac) |
+
+Componentes de terceiros: [THIRD_PARTY.md](windows/THIRD_PARTY.md).
 
 ## Licença
 
