@@ -34,7 +34,7 @@ jobs:
             exit 1
           }
           # Visual C++ runtime next to the program, so nothing has to be installed.
-          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'concrt140.dll') {
             Copy-Item "$env:SystemRoot\System32\$dll" native/out/
           }
           Remove-Item native/out/*.pdb, native/out/*.xml -ErrorAction SilentlyContinue
@@ -58,6 +58,10 @@ jobs:
           $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
           $report = & $dumpbin /dependents (Join-Path $capture 'ScreenRecorderLib.dll') | Out-String
           Write-Host "DEPENDENCIES:`n$report"
+          # The Visual C++ runtime is not part of Windows: each of its files must be in the folder.
+          $runtime = [regex]::Matches($report, '(?im)^\s+((msvc|vcruntime|concrt|vcomp)\S*\.dll)') | ForEach-Object { $_.Groups[1].Value }
+          Write-Host "RUNTIME: $runtime"
+          foreach ($dll in $runtime) { if (-not (Test-Path (Join-Path $capture $dll))) { throw "missing $dll" } }
 
       - uses: actions/upload-artifact@v4
         with:
