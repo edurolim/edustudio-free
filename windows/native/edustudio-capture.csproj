@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
     <!-- .NET Framework 4.8 is already part of Windows 10 and 11: nothing to install. -->
     <TargetFramework>net48</TargetFramework>
+    <Platforms>x64</Platforms>
+    <Platform>x64</Platform>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>edustudio-capture</AssemblyName>

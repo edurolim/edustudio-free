@@ -28,7 +28,7 @@ jobs:
 
       - name: Build the screen recorder
         run: |
-          dotnet build native/edustudio-capture.csproj -c Release -o native/out
+          dotnet build native/edustudio-capture.csproj -c Release -p:Platform=x64 -o native/out
           if ($LASTEXITCODE -ne 0) {
             Get-ChildItem -Recurse "$env:USERPROFILE\.nuget\packages\screenrecorderlib" | Select-Object FullName
             exit 1
