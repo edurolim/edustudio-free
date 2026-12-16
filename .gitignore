@@ -2,3 +2,10 @@
 dist/
 # Local research notes, not part of the app
 docs/ANALISE.md
+
+# Windows build
+windows/node_modules/
+windows/dist/
+windows/native/out/
+windows/native/bin/
+windows/native/obj/

@@ -1,0 +1,66 @@
+name: Windows
+
+# Builds the Windows installer and runs the app on a real Windows: records, edits and exports.
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Media Foundation (missing on Windows Server only)
+        run: Install-WindowsFeature Server-Media-Foundation
+        continue-on-error: true
+
+      - name: Build the screen recorder
+        run: |
+          dotnet build native/edustudio-capture.csproj -c Release -o native/out
+          if ($LASTEXITCODE -ne 0) {
+            Get-ChildItem -Recurse "$env:USERPROFILE\.nuget\packages\screenrecorderlib" | Select-Object FullName
+            exit 1
+          }
+          # Visual C++ runtime next to the program, so nothing has to be installed.
+          foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
+            Copy-Item "$env:SystemRoot\System32\$dll" native/out/
+          }
+          Get-ChildItem native/out
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: windows/dist/EduStudio-Windows-Setup.exe
+
+      - name: Record, edit and export with the built app
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
+          $out = "$env:RUNNER_TEMP\selftest"
+          $env:EDU_LIBRARY = "$env:RUNNER_TEMP\library"
+          $app = Start-Process -FilePath dist\win-unpacked\EduStudio.exe -ArgumentList "--selftest=$out" -PassThru
+          if (-not $app.WaitForExit(300000)) { $app.Kill(); Write-Host "timeout" }
+          Get-ChildItem $out
+          Get-Content "$out\report.json"
+          if ($app.ExitCode -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest
+          path: ${{ runner.temp }}/selftest

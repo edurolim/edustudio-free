@@ -1,0 +1,36 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld('edu', {
+  targets: call('targets'),
+  selectArea: call('select-area'),
+  areaDone: (rect) => ipcRenderer.send('area-done', rect),
+  countdown: call('countdown'),
+  captureStart: call('capture-start'),
+  captureStop: call('capture-stop'),
+  recordingFile: call('recording-file'),
+  recordingFinish: call('recording-finish'),
+  recordingAbort: call('recording-abort'),
+  cameraBubble: call('camera-bubble'),
+  openProject: call('open-project'),
+  showRecorder: call('show-recorder'),
+  closeWindow: call('close-window'),
+  stop: call('stop'),
+  onStopRequested: (fn) => ipcRenderer.on('stop-requested', () => fn()),
+  onRecorderShown: (fn) => ipcRenderer.on('recorder-shown', () => fn()),
+  projectLoad: call('project-load'),
+  projectSave: call('project-save'),
+  projectImage: call('project-image'),
+  exportChoose: call('export-choose'),
+  exportWrite: call('export-write'),
+  exportClose: call('export-close'),
+  keyStatus: call('key-status'),
+  keySave: call('key-save'),
+  keyDelete: call('key-delete'),
+  transcribe: call('transcribe'),
+  openKeyPage: call('open-key-page'),
+  selftestDone: (result) => ipcRenderer.send('selftest-done', result),
+  selftestWrite: call('selftest-write'),
+  selftestFolder: call('selftest-folder'),
+});

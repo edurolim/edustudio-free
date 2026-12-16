@@ -1,0 +1,52 @@
+{
+  "name": "edustudio",
+  "productName": "EduStudio",
+  "version": "0.2.0",
+  "description": "Gravador de tela com edição automática",
+  "author": "edurolim",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "private": true,
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "gifenc": "^1.0.3",
+    "mediabunny": "^1.66.8"
+  },
+  "devDependencies": {
+    "electron": "45.8.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.edurolim.edustudio",
+    "productName": "EduStudio",
+    "asar": true,
+    "files": [
+      "main/**",
+      "ui/**",
+      "node_modules/gifenc/**",
+      "node_modules/mediabunny/**",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "native/out", "to": "capture" },
+      { "from": "../LICENSE", "to": "LICENSE.txt" },
+      { "from": "THIRD_PARTY.md", "to": "THIRD_PARTY.md" }
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "../LICENSE",
+      "artifactName": "EduStudio-Windows-Setup.${ext}",
+      "shortcutName": "EduStudio"
+    }
+  }
+}
