@@ -37,6 +37,7 @@ jobs:
           foreach ($dll in 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll') {
             Copy-Item "$env:SystemRoot\System32\$dll" native/out/
           }
+          Remove-Item native/out/*.pdb, native/out/*.xml -ErrorAction SilentlyContinue
           Get-ChildItem native/out
 
       - run: npm ci
@@ -55,7 +56,8 @@ jobs:
           # Everything the recorder library needs must be part of Windows or come with us.
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
-          & $dumpbin /dependents (Join-Path $capture 'ScreenRecorderLib.dll') | Select-String '\.dll'
+          $report = & $dumpbin /dependents (Join-Path $capture 'ScreenRecorderLib.dll') | Out-String
+          Write-Host "DEPENDENCIES:`n$report"
 
       - uses: actions/upload-artifact@v4
         with:
