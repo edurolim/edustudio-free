@@ -1,4 +1,4 @@
-// Draws one output frame on a 2D canvas. Same layout rules as Sources/Renderer.swift,
+// Draws one output frame on a 2D canvas. Same layout rules as mac/Sources/Renderer.swift,
 // with the origin at the top-left. Preview and export both use it.
 
 import { gradientPresets } from './model.js';

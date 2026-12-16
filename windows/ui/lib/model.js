@@ -1,4 +1,4 @@
-// Project model. The JSON is the same one the Mac app writes (Sources/Model.swift),
+// Project model. The JSON is the same one the Mac app writes (mac/Sources/Model.swift),
 // so a project folder opens on both.
 
 export const gradientPresets = [

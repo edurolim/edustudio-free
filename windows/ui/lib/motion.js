@@ -1,4 +1,4 @@
-// Virtual camera and smoothed cursor. Line by line port of Sources/Motion.swift:
+// Virtual camera and smoothed cursor. Line by line port of mac/Sources/Motion.swift:
 // keep the numbers in sync so both versions move the same way.
 
 import { AutoZoom } from './model.js';

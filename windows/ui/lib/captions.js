@@ -1,5 +1,5 @@
 // Finds the phrases in the microphone track and turns transcriptions into caption lines.
-// Same rules as Sources/Captions.swift. The network call is in the main process.
+// Same rules as mac/Sources/Captions.swift. The network call is in the main process.
 
 import { segments } from './model.js';
 

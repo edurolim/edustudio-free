@@ -41,6 +41,15 @@ Se a câmera ou o microfone não aparecerem, libere em **Configurações › Pri
 
 > A versão Windows é **beta**: é testada automaticamente a cada alteração em um Windows Server no GitHub (grava, edita e exporta), mas ainda não em um PC comum com câmera e microfone de verdade. Se algo falhar, abra uma [issue](../../issues).
 
+## O que tem neste repositório
+
+| Pasta | O que é |
+|---|---|
+| [`mac/`](mac) | App do Mac (Swift) |
+| [`windows/`](windows) | App do Windows (Electron e C#) |
+
+Para só usar o app não precisa baixar o código: use os links de [Baixar](#baixar).
+
 ## Uso
 
 1. Escolha Tela, Janela ou Área, câmera, microfone e áudio do sistema.
@@ -80,6 +89,10 @@ Gravações ficam no seu computador. A única coisa que sai dele é o áudio do 
 Precisa só das Command Line Tools (`xcode-select --install`), sem Xcode.
 
 ```bash
+cd mac
+```
+
+```bash
 ./build.sh
 ```
 
@@ -87,11 +100,11 @@ Precisa só das Command Line Tools (`xcode-select --install`), sem Xcode.
 open ~/Applications/EduStudio.app
 ```
 
-`./dist.sh` gera o instalador em `dist/EduStudio.dmg`.
+`./dist.sh` (dentro de `mac/`) gera o instalador em `mac/dist/EduStudio.dmg`.
 
 A assinatura usa o certificado local "EduStudio Local" se ele existir no Chaveiro. Sem ele, a assinatura é ad-hoc e o macOS pede as permissões de novo a cada compilação.
 
-| Arquivo em `Sources/` | Função |
+| Arquivo em `mac/Sources/` | Função |
 |---|---|
 | `Recorder.swift` | Captura tela, câmera, áudio e mouse |
 | `Motion.swift` | Auto-zoom e suavização |
