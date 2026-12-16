@@ -1,0 +1,4 @@
+.DS_Store
+dist/
+# Local research notes, not part of the app
+docs/ANALISE.md
