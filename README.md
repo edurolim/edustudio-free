@@ -40,7 +40,7 @@ Projetos ficam em `~/Movies/EduStudio`, uma pasta por gravação. Para reabrir, 
 
 ### Vídeo vertical
 
-Escolha **9:16 Reels** acima do vídeo. A tela fica maior e acompanha o mouse. Em **Tela no vídeo** dá para escolher `Inteira`, `Maior` (padrão) ou `Cheia`.
+Escolha **9:16 Reels** acima do vídeo. Com câmera, a gravação aparece inteira em cima e a câmera embaixo. Sem câmera, a tela preenche o vídeo e acompanha o mouse. Em **Tela no vídeo** dá para trocar entre `Inteira`, `Maior` e `Cheia`.
 
 ### Legendas
 

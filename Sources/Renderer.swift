@@ -97,7 +97,9 @@ final class Renderer {
             shadow *= Double(amount)
         }
 
-        let pad = CGFloat(style.padding) * min(screenArea.width, screenArea.height) * 0.75
+        // Phones are narrow: keep the side margins small in Reels.
+        let reels = size.height > size.width * 1.5
+        let pad = CGFloat(style.padding) * min(screenArea.width, screenArea.height) * (reels ? 0.35 : 0.75)
         let inner = screenArea.insetBy(dx: pad, dy: pad)
         let fit = min(inner.width / sourceSize.width, inner.height / sourceSize.height)
         let base = CGRect(x: inner.midX - sourceSize.width * fit / 2, y: inner.midY - sourceSize.height * fit / 2,
@@ -109,16 +111,22 @@ final class Renderer {
 
         // In square and vertical videos the recording would be tiny, so it is made taller
         // and cropped at the sides, following the mouse.
-        let fillAmount = size.height >= size.width ? CGFloat(style.verticalFill ?? 0.5) : 0
+        // Reels: with a camera below, the whole recording shows; alone, it fills the screen.
+        let automatic = reels ? (showCamera ? 0 : 1) : 0.5
+        let fillAmount = size.height >= size.width ? CGFloat(style.verticalFill ?? automatic) : 0
         let height = base.height + max(0, inner.height - base.height) * fillAmount
         if height > base.height + 1 {
             let width = height * sourceSize.width / sourceSize.height
             let cardWidth = min(width, inner.width)
             let card = CGRect(x: inner.midX - cardWidth / 2, y: inner.midY - height / 2, width: cardWidth, height: height)
-            let grown = zoomedRect(state, base: card, inner: inner, center: middle)
+            // A recording cropped to fill Reels is already magnified: zoom in much less,
+            // or words get cut at the sides.
+            var close = state
+            if reels { close.zoom = 1 + (state.zoom - 1) * Double(1 - 0.75 * fillAmount) }
+            let grown = zoomedRect(close, base: card, inner: inner, center: middle)
             let visible = min(grown.width, screenArea.width)
             window = CGRect(x: middle.x - visible / 2, y: grown.minY, width: visible, height: grown.height)
-            let full = width * zoom
+            let full = width * CGFloat(close.zoom)
             let x = min(max(window.midX - CGFloat(state.panX) * full, window.maxX - full), window.minX)
             rect = CGRect(x: x, y: window.minY, width: full, height: window.height)
         }
@@ -148,6 +156,13 @@ final class Renderer {
         let state = motion.state(at: t)
         let canvas = CGRect(origin: .zero, size: size)
         let showCamera = camera != nil && style.cameraLayout != .hidden
+        var screen = screen
+        if let c = project.crop, c.count == 4 {
+            let full = screen.extent
+            screen = screen.cropped(to: CGRect(x: full.minX + CGFloat(c[0]) * full.width,
+                                               y: full.maxY - CGFloat(c[1] + c[3]) * full.height,
+                                               width: CGFloat(c[2]) * full.width, height: CGFloat(c[3]) * full.height))
+        }
         let now = layout(state, showCamera: showCamera)
         let screenArea = now.screenArea
         let rect = now.rect

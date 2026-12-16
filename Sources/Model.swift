@@ -125,6 +125,9 @@ struct Project: Codable {
     /// Missing in projects that were never cut.
     var clips: [Clip]?
     var captions: [Caption]?
+    /// Part of the screen video that holds the picture: x, y, width, height from the top-left,
+    /// 0...1. Empty means all of it. Mouse positions are relative to this part.
+    var crop: [Double]?
 
     static let fileName = "project.json"
 
@@ -135,7 +138,9 @@ struct Project: Codable {
 
     static func load(from folder: URL) throws -> Project {
         let data = try Data(contentsOf: folder.appendingPathComponent(fileName))
-        return try JSONDecoder().decode(Project.self, from: data)
+        var project = try JSONDecoder().decode(Project.self, from: data)
+        ContentCrop.repair(&project, folder: folder)
+        return project
     }
 
     func save(to folder: URL) throws {

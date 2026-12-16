@@ -111,7 +111,12 @@ struct Timeline {
         let mic = try await add(project.micFile, .audio, offset: project.micOffset)
         let system = try await add(project.systemAudioFile, .audio, offset: project.systemAudioOffset)
 
-        return Timeline(composition: composition, audioMix: AVMutableAudioMix(), sourceSize: screen.1,
+        var sourceSize = screen.1
+        if let crop = project.crop, crop.count == 4 {
+            sourceSize = CGSize(width: sourceSize.width * crop[2], height: sourceSize.height * crop[3])
+        }
+
+        return Timeline(composition: composition, audioMix: AVMutableAudioMix(), sourceSize: sourceSize,
                         screenTrack: screen.0.trackID, cameraTrack: camera?.0.trackID,
                         micTrack: mic?.0, systemTrack: system?.0)
     }

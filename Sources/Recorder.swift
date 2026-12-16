@@ -160,6 +160,12 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     private var cameraWriter: TrackWriter?
     private var micWriter: TrackWriter?
     private var area = CGRect.zero
+    /// Window recordings only: where the picture is inside the video frame, in pixels.
+    private var content: CGRect?
+    private var measuredAt = 0.0
+    private var measureContent = false
+    private var frameSize = CGSize.zero
+    private var pixelScale: CGFloat = 2
     private(set) var folder = URL(fileURLWithPath: "/")
     var onFailure: ((Error) -> Void)?
 
@@ -192,7 +198,16 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             }
             filter = SCContentFilter(desktopIndependentWindow: window)
             area = window.frame
-            scale = Recorder.scale(of: CGMainDisplayID())
+            // The window may be on another monitor, with another scale.
+            let home = content.displays.max { a, b in
+                Recorder.overlap(a.displayID, window.frame) < Recorder.overlap(b.displayID, window.frame)
+            }?.displayID ?? CGMainDisplayID()
+            scale = Recorder.scale(of: home)
+            // Toolbars attached to the window are captured too, so leave room for them.
+            let room = CGDisplayBounds(home).size
+            frameSize = CGSize(width: max(room.width, window.frame.width) * scale,
+                               height: max(room.height, window.frame.height) * scale)
+            measureContent = true
         case .area(let id, let rect):
             filter = SCContentFilter(display: try display(id), excludingWindows: hidden)
             config.sourceRect = rect
@@ -200,8 +215,11 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             scale = Recorder.scale(of: id)
         }
 
-        let width = (Int(area.width * scale) / 2) * 2
-        let height = (Int(area.height * scale) / 2) * 2
+        if !measureContent { frameSize = CGSize(width: area.width * scale, height: area.height * scale) }
+        pixelScale = scale
+        let width = (Int(frameSize.width) / 2) * 2
+        let height = (Int(frameSize.height) / 2) * 2
+        frameSize = CGSize(width: width, height: height)
         config.width = width
         config.height = height
         config.minimumFrameInterval = CMTime(value: 1, timescale: 60)
@@ -292,12 +310,25 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             _ = tracker.stop(origin: 0, area: area)
             throw AppError("Nenhum quadro foi capturado. Confira a permissão de Gravação de Tela.")
         }
+        var crop: [Double]?
+        if measureContent {
+            screenQueue.sync { if let last = lastFrame { measure(last) } }
+            if let box = content {
+                crop = [Double(box.minX / frameSize.width), Double(box.minY / frameSize.height),
+                        Double(box.width / frameSize.width), Double(box.height / frameSize.height)]
+                // What is taller than the window is taken to be a toolbar above it.
+                let size = CGSize(width: box.width / pixelScale, height: box.height / pixelScale)
+                area = CGRect(x: area.minX, y: area.minY - max(0, size.height - area.height),
+                              width: size.width, height: size.height)
+            }
+        }
         let (mouse, clicks) = tracker.stop(origin: origin.seconds, area: area)
         _ = try await screen.finish()
 
         let duration = (endTime - origin).seconds
         var project = Project(name: folder.lastPathComponent, duration: duration, screenFile: "screen.mov",
                               pointWidth: Double(area.width), trimEnd: duration)
+        project.crop = crop ?? [0, 0, 1, 1]
         project.mouse = mouse
         project.clicks = clicks
         project.zooms = AutoZoom.generate(clicks: clicks, duration: duration)
@@ -326,13 +357,26 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
                   SCFrameStatus(rawValue: raw) == .complete else { return }
             lastFrame = sample
             screenWriter?.append(sample)
+            if measureContent && CACurrentMediaTime() - measuredAt > 1 { measure(sample) }
         } else if type == .audio {
             systemWriter?.append(sample)
         }
     }
 
+    /// Only called on `screenQueue`.
+    private func measure(_ sample: CMSampleBuffer) {
+        measuredAt = CACurrentMediaTime()
+        guard let buffer = CMSampleBufferGetImageBuffer(sample), let box = ContentCrop.bounds(of: buffer) else { return }
+        content = content.map { $0.union(box) } ?? box
+    }
+
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         onFailure?(error)
+    }
+
+    private static func overlap(_ display: CGDirectDisplayID, _ rect: CGRect) -> CGFloat {
+        let common = CGDisplayBounds(display).intersection(rect)
+        return common.isNull ? 0 : common.width * common.height
     }
 
     private static func scale(of display: CGDirectDisplayID) -> CGFloat {

@@ -104,10 +104,29 @@ struct EditorView: View {
         .frame(height: 52)
     }
 
+    private var hasCamera: Bool {
+        model.project.cameraFile != nil && model.project.style.cameraLayout != .hidden
+    }
+
+    /// Matches what the renderer does while nothing was picked.
+    private var automaticFill: Double {
+        model.project.style.aspect == .vertical ? (hasCamera ? 0 : 1) : 0.5
+    }
+
+    /// Choosing Reels puts the screen on top and the camera below.
+    private var aspectChoice: Binding<AspectChoice> {
+        Binding(get: { model.project.style.aspect }, set: { choice in
+            var style = model.project.style
+            if choice == .vertical && style.aspect != .vertical && hasCamera { style.cameraLayout = .split }
+            style.aspect = choice
+            model.project.style = style
+        })
+    }
+
     /// Shape of the final video, always visible above the preview.
     private var formatBar: some View {
         VStack(spacing: 6) {
-            Choices(selection: $model.project.style.aspect, options: [
+            Choices(selection: aspectChoice, options: [
                 Choice(.auto, "Auto", "sparkles"),
                 Choice(.wide, "16:9", "rectangle.ratio.16.to.9"),
                 Choice(.vertical, "9:16 Reels", "rectangle.ratio.9.to.16"),
@@ -119,7 +138,7 @@ struct EditorView: View {
             if (model.project.style.aspect.ratio ?? 2) <= 1 {
                 HStack(spacing: 8) {
                     Text("Tela no vídeo").font(.caption).foregroundColor(Theme.dim)
-                    Choices(selection: Binding(get: { model.project.style.verticalFill ?? 0.5 },
+                    Choices(selection: Binding(get: { model.project.style.verticalFill ?? automaticFill },
                                                set: { model.project.style.verticalFill = $0 }),
                             options: [
                                 Choice(0.0, "Inteira", "arrow.down.right.and.arrow.up.left"),
