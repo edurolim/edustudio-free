@@ -70,7 +70,7 @@ async function record() {
   try {
     // Asked first: it needs to run right after the click.
     if (state.systemAudio) {
-      const all = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1, width: 320 }, audio: true });
+      const all = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       if (all.getAudioTracks().length) streams.system = new MediaStream(all.getAudioTracks());
       all.getVideoTracks().forEach((t) => t.stop());
     }

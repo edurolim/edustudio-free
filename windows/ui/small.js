@@ -45,6 +45,11 @@ function countdown() {
 }
 
 async function camera() {
+  // Self test: a flat magenta window that must not appear in the recorded video.
+  if (query.get('device') === 'test') {
+    document.body.append(h('div', { class: 'bubble', style: 'background:#ff00ff' }));
+    return;
+  }
   const video = h('video', { class: 'bubble', autoplay: true, muted: true, playsInline: true });
   document.body.append(video);
   try {

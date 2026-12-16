@@ -86,7 +86,7 @@ input:focus, textarea:focus, select:focus-visible { border-color: rgba(255,255,2
 .tool:hover { background: var(--raised); }
 .sep { width: 1px; height: 30px; background: rgba(255,255,255,0.12); }
 .field { display: flex; align-items: center; gap: 4px; }
-.bar select { width: 118px; }
+.bar select { width: 128px; }
 .bar .primary { height: 36px; padding: 0 16px; }
 .message {
   position: absolute; left: 24px; right: 24px; bottom: 10px; font-size: 10px; text-align: center; color: var(--accent);
@@ -174,14 +174,14 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* Small floating windows */
 .pill {
-  position: absolute; inset: 4px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 16px; border-radius: 24px;
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px;
   background: var(--background); border: 1px solid rgba(255,255,255,0.14); -webkit-app-region: drag;
 }
 .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .pill .time { flex: 1; font-variant-numeric: tabular-nums; }
 .pill button { -webkit-app-region: no-drag; }
 .number { position: absolute; inset: 10px; display: flex; align-items: center; justify-content: center; font-size: 90px; font-weight: 700; border-radius: 50%; background: rgba(0,0,0,0.75); }
-.bubble { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 36px; -webkit-app-region: drag; }
+.bubble { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-app-region: drag; }
 .area { position: fixed; inset: 0; cursor: crosshair; background: rgba(0,0,0,0.35); }
 .area .selection { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(0,0,0,0.35); }
 .area.dragging { background: transparent; }

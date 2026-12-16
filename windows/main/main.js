@@ -42,6 +42,7 @@ const projects = new Map(); // id -> folder
 const editors = new Map(); // folder -> window
 const exports_ = new Map(); // id -> { file, handle }
 let counter = 0;
+let uiTest = false; // the self test is going through the real buttons
 
 // MARK: files
 
@@ -164,7 +165,10 @@ function makeWindow(page, options, query) {
   return window;
 }
 
-/** Small floating windows that never show up in the recording. */
+/**
+ * Small floating windows that never show up in the recording. The ones on screen while
+ * recording must be opaque: Windows does not hide transparent windows from the capture.
+ */
 function makeFloating(page, options, query) {
   const window = makeWindow(
     page,
@@ -182,6 +186,7 @@ function makeFloating(page, options, query) {
     query,
   );
   window.setContentProtection(true);
+  window.on('show', () => window.setContentProtection(true));
   window.setAlwaysOnTop(true, 'screen-saver');
   return window;
 }
@@ -224,7 +229,16 @@ function showBubble(deviceId) {
   const side = 220;
   bubble = makeFloating(
     'camera',
-    { width: side, height: side, x: area.x + area.width - side - 24, y: area.y + area.height - side - 24, skipTaskbar: true, focusable: false },
+    {
+      width: side,
+      height: side,
+      x: area.x + area.width - side - 24,
+      y: area.y + area.height - side - 24,
+      transparent: false,
+      backgroundColor: '#07090B',
+      skipTaskbar: true,
+      focusable: false,
+    },
     { device: deviceId },
   );
   bubble.once('ready-to-show', () => bubble?.showInactive());
@@ -355,6 +369,8 @@ function showRecordingControls() {
     ...size,
     x: Math.round(area.x + (area.width - size.width) / 2),
     y: area.y + area.height - size.height - 16,
+    transparent: false,
+    backgroundColor: '#07090B',
     skipTaskbar: true,
     focusable: false,
   });
@@ -443,7 +459,7 @@ function handlers() {
     await saveProject(folder, project);
     session_ = null;
     closeBubble();
-    if (selftest) return;
+    if (selftest && !uiTest) return;
     openEditor(folder);
     recorder?.destroy();
   });
@@ -550,7 +566,16 @@ if (!selftest && !app.requestSingleInstanceLock()) {
         .catch(() => callback({}));
     });
     handlers();
-    if (selftest) require('./selftest').run({ out: selftest, makeWindow, openEditor, showRecorder, folderOf: (id) => projects.get(id) });
+    if (selftest) require('./selftest').run({
+      out: selftest,
+      makeWindow,
+      openEditor,
+      showRecorder,
+      showBubble,
+      requestStop,
+      startUiTest: () => (uiTest = true),
+      folderOf: (id) => projects.get(id),
+    });
     else showRecorder();
   });
 }

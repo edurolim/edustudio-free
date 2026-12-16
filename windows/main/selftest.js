@@ -13,7 +13,9 @@ async function picture(window, file) {
   await fs.writeFile(file, image.toPNG());
 }
 
-async function run({ out, makeWindow, openEditor, showRecorder, folderOf }) {
+const windowOf = (page) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes(`/${page}.html`));
+
+async function run({ out, makeWindow, openEditor, showRecorder, showBubble, requestStop, startUiTest, folderOf }) {
   const report = { platform: process.platform, ok: false, log: [] };
   const finish = async (code) => {
     await fs.writeFile(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
@@ -34,10 +36,16 @@ async function run({ out, makeWindow, openEditor, showRecorder, folderOf }) {
     });
     ipcMain.handle('selftest-folder', (_e, id) => folderOf(id));
 
+    showBubble('test');
     const page = makeWindow('selftest', { width: 1280, height: 720 });
     page.webContents.on('console-message', (event) => report.log.push(String(event.message)));
     const result = await done;
     Object.assign(report, result);
+    showBubble(null);
+    // Needs a click, so it is called from here. Computers without sound report an error.
+    report.systemAudio = process.platform === 'win32'
+      ? await page.webContents.executeJavaScript('probeSystemAudio()', true)
+      : 'só no Windows';
 
     if (result.folder) {
       openEditor(result.folder);
@@ -75,8 +83,21 @@ async function run({ out, makeWindow, openEditor, showRecorder, folderOf }) {
       await wait(2500);
       const bar = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('/recorder.html'));
       await picture(bar, path.join(out, 'recorder.png'));
+
+      // The same path a person takes: the Gravar button, then Parar.
+      startUiTest();
+      windowOf('editor')?.destroy();
+      await bar.webContents.executeJavaScript("document.querySelector('.bar .primary').click()", true);
+      await wait(9000);
+      report.ui = { controls: !!windowOf('stop') };
+      requestStop();
+      await wait(6000);
+      report.ui.editorOpened = !!windowOf('editor');
+      report.ui.barClosed = !windowOf('recorder');
+      if (report.ui.editorOpened) await picture(windowOf('editor'), path.join(out, 'after-button.png'));
     }
-    report.ok = !!result.ok && report.editing?.clips === 2 && report.editing.afterDelete === 1 &&
+    report.ok = !!result.ok && !!report.ui?.controls && report.ui.editorOpened && report.ui.barClosed &&
+      report.editing?.clips === 2 && report.editing.afterDelete === 1 &&
       report.editing.afterUndo === 2 && report.editing.playedTo > 0.5;
     await finish(report.ok ? 0 : 1);
   } catch (error) {
